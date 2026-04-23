@@ -68,15 +68,7 @@ def cos_sin_deg(deg: float) -> tuple[float, float]:
     With special-case handling of multiples of 90 for perfect right
     angles.
     """
-    deg = deg % 360.0
-    if deg == 90.0:
-        return 0.0, 1.0
-    if deg == 180.0:
-        return -1.0, 0
-    if deg == 270.0:
-        return 0, -1.0
-    rad = math.radians(deg)
-    return math.cos(rad), math.sin(rad)
+    pass
 
 
 @define(frozen=True)
@@ -138,22 +130,19 @@ class Affine:
 
     @g.validator
     def _check_g(self, attribute, value):
-        if value != 0.0:
-            raise ValueError("g must be equal to 0.0")
+        pass
 
     h: float = field(default=0.0, converter=float)
 
     @h.validator
     def _check_h(self, attribute, value):
-        if value != 0.0:
-            raise ValueError("h must be equal to 0.0")
+        pass
 
     i: float = field(default=1.0, converter=float)
 
     @i.validator
     def _check_i(self, attribute, value):
-        if value != 1.0:
-            raise ValueError("i must be equal to 1.0")
+        pass
 
     @classmethod
     def from_gdal(
@@ -170,7 +159,7 @@ class Affine:
         -------
         Affine
         """
-        return cls(a, b, c, d, e, f)
+        pass
 
     @classmethod
     def identity(cls) -> Affine:
@@ -180,7 +169,7 @@ class Affine:
         -------
         Affine
         """
-        return identity
+        pass
 
     @classmethod
     def translation(cls, xoff: float, yoff: float) -> Affine:
@@ -195,7 +184,7 @@ class Affine:
         -------
         Affine
         """
-        return cls(1.0, 0.0, xoff, 0.0, 1.0, yoff)
+        pass
 
     @classmethod
     def scale(cls, *scaling: float) -> Affine:
@@ -212,12 +201,7 @@ class Affine:
         -------
         Affine
         """
-        if len(scaling) == 1:
-            sx = scaling[0]
-            sy = sx
-        else:
-            sx, sy = scaling
-        return cls(sx, 0.0, 0.0, 0.0, sy, 0.0)
+        pass
 
     @classmethod
     def shear(cls, x_angle: float = 0.0, y_angle: float = 0.0) -> Affine:
@@ -232,9 +216,7 @@ class Affine:
         -------
         Affine
         """
-        mx = math.tan(math.radians(x_angle))
-        my = math.tan(math.radians(y_angle))
-        return cls(1.0, mx, 0.0, my, 1.0, 0.0)
+        pass
 
     @classmethod
     def rotation(cls, angle: float, pivot: Sequence[float] | None = None) -> Affine:
@@ -253,15 +235,7 @@ class Affine:
         -------
         Affine
         """
-        ca, sa = cos_sin_deg(angle)
-        if pivot is None:
-            return cls(ca, -sa, 0.0, sa, ca, 0.0)
-        px, py = pivot
-        # fmt: off
-        return cls(
-            ca, -sa, px - px * ca + py * sa,
-            sa, ca, py - px * sa - py * ca,
-        )
+        pass
         # fmt: on
 
     @classmethod
@@ -280,7 +254,7 @@ class Affine:
         -------
         Affine
         """
-        return cls(0.0, 1.0, 0.0, 1.0, 0.0, 0.0)
+        pass
 
     def __str__(self) -> str:
         """Concise string representation."""
@@ -305,7 +279,7 @@ class Affine:
         tuple
             Ordered: c, a, b, f, d, e.
         """
-        return (self.c, self.a, self.b, self.f, self.d, self.e)
+        pass
 
     def to_shapely(self) -> tuple[float, float, float, float, float, float]:
         """Return affine transformation parameters for shapely's affinity module.
@@ -315,17 +289,17 @@ class Affine:
         tuple
             Ordered: a, b, d, e, c, f.
         """
-        return (self.a, self.b, self.d, self.e, self.c, self.f)
+        pass
 
     @property
     def xoff(self) -> float:
         """Alias for 'c'."""
-        return self.c
+        pass
 
     @property
     def yoff(self) -> float:
         """Alias for 'f'."""
-        return self.f
+        pass
 
     @cached_property
     def determinant(self) -> float:
@@ -338,7 +312,7 @@ class Affine:
         -------
         float
         """
-        return self.a * self.e - self.b * self.d
+        pass
 
     @property
     def _scaling(self) -> tuple[float, float]:
@@ -347,22 +321,7 @@ class Affine:
         This tuple represents the absolute value of the scaling factors
         of the transformation, sorted from bigger to smaller.
         """
-        a, b, d, e = self.a, self.b, self.d, self.e
-
-        # The singular values are the square root of the eigenvalues
-        # of the matrix times its transpose, M M*
-        # Computing trace and determinant of M M*
-        trace = a**2 + b**2 + d**2 + e**2
-        det2 = (a * e - b * d) ** 2
-
-        delta = trace**2 / 4.0 - det2
-        if delta < EPSILON2:
-            delta = 0.0
-
-        sqrt_delta = math.sqrt(delta)
-        l1 = math.sqrt(trace / 2.0 + sqrt_delta)
-        l2 = math.sqrt(trace / 2.0 - sqrt_delta)
-        return l1, l2
+        pass
 
     @property
     def eccentricity(self) -> float:
@@ -376,8 +335,7 @@ class Affine:
         NotImplementedError
             For improper transformations.
         """
-        l1, l2 = self._scaling
-        return math.sqrt(l1**2 - l2**2) / l1
+        pass
 
     @property
     def rotation_angle(self) -> float:
@@ -392,16 +350,12 @@ class Affine:
         UndefinedRotationError
             For improper and degenerate transformations.
         """
-        if self.is_proper or self.is_degenerate:
-            l1, _ = self._scaling
-            y, x = self.d / l1, self.a / l1
-            return math.degrees(math.atan2(y, x))
-        raise UndefinedRotationError
+        pass
 
     @property
     def is_identity(self) -> bool:
         """True if this transform equals the identity matrix, within rounding limits."""
-        return self is identity or self.almost_equals(identity, EPSILON)
+        pass
 
     @property
     def is_rectilinear(self) -> bool:
@@ -410,9 +364,7 @@ class Affine:
         i.e., whether a shape would remain axis-aligned, within rounding
         limits, after applying the transform.
         """
-        return (abs(self.a) < EPSILON and abs(self.e) < EPSILON) or (
-            abs(self.d) < EPSILON and abs(self.b) < EPSILON
-        )
+        pass
 
     @property
     def is_conformal(self) -> bool:
@@ -422,7 +374,7 @@ class Affine:
         transform, within rounding limits.  This implies that the
         transform has no effective shear.
         """
-        return abs(self.a * self.b + self.d * self.e) < EPSILON
+        pass
 
     @property
     def is_orthonormal(self) -> bool:
@@ -434,12 +386,7 @@ class Affine:
         and unit-length.  Applying an orthonormal transform to a shape
         always results in a congruent shape.
         """
-        a, b, d, e = self.a, self.b, self.d, self.e
-        return (
-            self.is_conformal
-            and abs(1.0 - (a * a + d * d)) < EPSILON
-            and abs(1.0 - (b * b + e * e)) < EPSILON
-        )
+        pass
 
     @cached_property
     def is_degenerate(self) -> bool:
@@ -452,7 +399,7 @@ class Affine:
         -------
         bool
         """
-        return self.determinant == 0.0
+        pass
 
     @cached_property
     def is_proper(self) -> bool:
@@ -465,7 +412,7 @@ class Affine:
         -------
         bool
         """
-        return self.determinant > 0.0
+        pass
 
     @property
     def column_vectors(
@@ -478,7 +425,7 @@ class Affine:
         tuple of three tuple pairs
             Ordered (a, d), (b, e), (c, f).
         """
-        return (self.a, self.d), (self.b, self.e), (self.c, self.f)
+        pass
 
     def almost_equals(self, other: Affine, precision: float | None = None) -> bool:
         """Compare transforms for approximate equality.
@@ -496,12 +443,11 @@ class Affine:
             True if absolute difference between each element
             of each respective transform matrix < ``precision``.
         """
-        precision = precision or EPSILON
-        return all(abs(sv - ov) < precision for sv, ov in zip(self, other))
+        pass
 
     @cached_property
     def _astuple(self) -> tuple[float]:
-        return astuple(self)
+        pass
 
     def __getitem__(self, index):
         return self._astuple[index]
@@ -654,10 +600,7 @@ class Affine:
         None
             The input sequence is mutated in-place.
         """
-        if self is not identity and self != identity:
-            sa, sb, sc, sd, se, sf = self[:6]
-            for i, (x, y) in enumerate(seq):
-                seq[i] = (x * sa + y * sb + sc, x * sd + y * se + sf)
+        pass
 
     def __invert__(self):
         """Return the inverse transform.
@@ -715,14 +658,7 @@ def loadsw(s: str) -> Affine:
     -------
     Affine
     """
-    if not hasattr(s, "split"):
-        raise TypeError("Cannot split input string")
-    coeffs = s.split()
-    if len(coeffs) != 6:
-        raise ValueError(f"Expected 6 coefficients, found {len(coeffs)}")
-    a, d, b, e, c, f = (float(x) for x in coeffs)
-    center = Affine(a, b, c, d, e, f)
-    return center @ Affine.translation(-0.5, -0.5)
+    pass
 
 
 def dumpsw(obj: Affine) -> str:
@@ -735,8 +671,7 @@ def dumpsw(obj: Affine) -> str:
     -------
     str
     """
-    center = obj @ Affine.translation(0.5, 0.5)
-    return "\n".join(repr(getattr(center, x)) for x in list("adbecf")) + "\n"
+    pass
 
 
 def set_epsilon(epsilon: float) -> None:
